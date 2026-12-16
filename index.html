@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Growlyze Ad Studio - Prototype</title>
+<style>
+  :root{
+    --brand:#f0591e; --brand-d:#d0480f;
+    --navy:#1b1a26; --navy2:#262535; --navy3:#343248;
+    --bg:#f4f5f7; --card:#ffffff; --ink:#1e1d2b; --txt:#4c4b58; --muted:#8a8894;
+    --line:#e7e8ec; --line2:#eef0f3;
+    --green:#1fa15c; --greenbg:#e7f6ee;
+    --amber:#cf8311; --amberbg:#fbf0db;
+    --red:#e04347; --redbg:#fcebeb;
+    --blue:#3f7fe8; --bluebg:#e9f0fd;
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--txt); font-size:14px; line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{display:flex; min-height:100vh}
+
+  /* SIDEBAR */
+  .side{width:234px; background:var(--navy); color:#c9c7d6; flex:0 0 234px;
+    display:flex; flex-direction:column; position:sticky; top:0; height:100vh}
+  .brand{display:flex; align-items:center; gap:10px; padding:18px 18px 16px}
+  .brand .mark{width:30px; height:30px; border-radius:8px; background:var(--brand);
+    display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:16px}
+  .brand b{color:#fff; font-size:15px; font-weight:700; letter-spacing:-.01em}
+  .brand span{display:block; font-size:10.5px; color:#8e8ca2; margin-top:1px}
+  .nav{padding:6px 10px; flex:1}
+  .navlbl{font-size:10px; text-transform:uppercase; letter-spacing:.09em; color:#6f6d84; padding:12px 10px 6px}
+  .nav a{display:flex; align-items:center; gap:11px; padding:9px 11px; border-radius:8px;
+    color:#c3c1d2; text-decoration:none; font-size:13.5px; font-weight:500; cursor:pointer; margin:2px 0}
+  .nav a svg{width:18px; height:18px; stroke:#9796ab; flex:0 0 18px}
+  .nav a:hover{background:var(--navy2); color:#fff}
+  .nav a.active{background:var(--navy3); color:#fff}
+  .nav a.active svg{stroke:var(--brand)}
+  .nav a .badge{margin-left:auto; background:var(--brand); color:#fff; font-size:10.5px;
+    font-weight:700; border-radius:20px; padding:1px 7px}
+  .me{display:flex; align-items:center; gap:10px; padding:14px 16px; border-top:1px solid #2c2b3b}
+  .me .av{width:30px; height:30px; border-radius:50%; background:#4a3bd6; color:#fff;
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px}
+  .me b{color:#fff; font-size:12.5px; display:block} .me span{font-size:11px; color:#8e8ca2}
+
+  /* MAIN */
+  .main{flex:1; min-width:0; display:flex; flex-direction:column}
+  .top{display:flex; align-items:center; gap:14px; padding:16px 26px; background:var(--card);
+    border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5}
+  .top h1{font-size:18px; color:var(--ink); margin:0; font-weight:700; letter-spacing:-.01em}
+  .top .sub{font-size:12.5px; color:var(--muted)}
+  .top .spacer{flex:1}
+  .wrap{padding:24px 26px 60px; max-width:1180px}
+
+  .btn{border:none; border-radius:9px; padding:9px 15px; font-size:13px; font-weight:600;
+    cursor:pointer; font-family:inherit; display:inline-flex; align-items:center; gap:7px}
+  .btn svg{width:15px;height:15px;stroke:currentColor}
+  .btn-primary{background:var(--brand); color:#fff}
+  .btn-primary:hover{background:var(--brand-d)}
+  .btn-ghost{background:#fff; color:var(--ink); border:1px solid var(--line)}
+  .btn-ghost:hover{background:#fafafb}
+  .btn-sm{padding:6px 11px; font-size:12px}
+
+  .screen{display:none} .screen.on{display:block}
+
+  /* cards & grid */
+  .grid{display:grid; gap:16px}
+  .g4{grid-template-columns:repeat(4,1fr)} .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:1.3fr .9fr}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius)}
+  .pad{padding:16px 18px}
+  .stat .k{font-size:12px; color:var(--muted); font-weight:600}
+  .stat .v{font-size:27px; font-weight:800; color:var(--ink); margin-top:5px; letter-spacing:-.02em}
+  .stat .d{font-size:11.5px; color:var(--green); margin-top:3px; font-weight:600}
+  .stat .d.flat{color:var(--muted)}
+
+  .sect-h{display:flex; align-items:center; margin:26px 0 12px}
+  .sect-h h2{font-size:15px; color:var(--ink); margin:0; font-weight:700}
+  .sect-h .spacer{flex:1}
+  .link{color:var(--brand); font-size:12.5px; font-weight:600; cursor:pointer; text-decoration:none}
+
+  table{width:100%; border-collapse:collapse; font-size:13px}
+  thead th{text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.05em;
+    color:var(--muted); font-weight:700; padding:10px 14px; border-bottom:1px solid var(--line)}
+  tbody td{padding:12px 14px; border-bottom:1px solid var(--line2); color:var(--txt); vertical-align:middle}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#fafafb; cursor:pointer}
+  td.k{font-weight:600; color:var(--ink)}
+
+  .pill{display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:600;
+    padding:3px 9px; border-radius:20px}
+  .pill::before{content:""; width:6px; height:6px; border-radius:50%; background:currentColor}
+  .p-green{color:var(--green); background:var(--greenbg)}
+  .p-amber{color:var(--amber); background:var(--amberbg)}
+  .p-blue{color:var(--blue); background:var(--bluebg)}
+  .p-red{color:var(--red); background:var(--redbg)}
+  .p-grey{color:#6b6a78; background:#eef0f3}
+
+  .avc{width:26px;height:26px;border-radius:7px;display:inline-flex;align-items:center;
+    justify-content:center;color:#fff;font-weight:700;font-size:11px;margin-right:9px;vertical-align:middle}
+
+  /* NEW BATCH */
+  .steps{display:flex; gap:8px; margin-bottom:22px; flex-wrap:wrap}
+  .step{display:flex; align-items:center; gap:9px; background:#fff; border:1px solid var(--line);
+    border-radius:30px; padding:7px 15px 7px 8px; font-size:12.5px; color:var(--muted); font-weight:600}
+  .step .n{width:22px;height:22px;border-radius:50%;background:#eef0f3;color:#8a8894;
+    display:flex;align-items:center;justify-content:center;font-size:12px}
+  .step.on{border-color:var(--brand); color:var(--ink)} .step.on .n{background:var(--brand); color:#fff}
+  label.fl{display:block; font-size:12px; font-weight:600; color:var(--ink); margin:0 0 6px}
+  select,input[type=text]{width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:9px;
+    font-size:13px; font-family:inherit; color:var(--ink); background:#fff}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  .row3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px}
+  .chips{display:flex; gap:9px; flex-wrap:wrap}
+  .chip{border:1px solid var(--line); background:#fff; border-radius:9px; padding:9px 13px; font-size:12.5px;
+    font-weight:600; color:var(--txt); cursor:pointer; display:flex; align-items:center; gap:8px}
+  .chip .box{width:15px;height:15px;border:1.5px solid #c9cbd2;border-radius:4px;display:inline-block}
+  .chip.on{border-color:var(--brand); background:#fff6f1; color:var(--ink)}
+  .chip.on .box{background:var(--brand); border-color:var(--brand); position:relative}
+  .chip.on .box::after{content:"✓"; color:#fff; font-size:11px; position:absolute; left:2px; top:-2px}
+
+  .vrow{display:flex; align-items:center; gap:12px; padding:11px 14px; border:1px solid var(--line);
+    border-radius:10px; margin-bottom:9px; background:#fff; cursor:pointer}
+  .vrow.on{border-color:var(--brand); background:#fff8f4}
+  .vthumb{width:58px;height:40px;border-radius:6px;flex:0 0 58px;overflow:hidden;background:#eceef1}
+  .vrow .vn{font-weight:600; color:var(--ink); font-size:13px}
+  .vrow .vm{font-size:11.5px; color:var(--muted)}
+  .vrow .vp{margin-left:auto; text-align:right; font-weight:700; color:var(--ink); font-size:13px}
+  .cbox{width:18px;height:18px;border:1.6px solid #c9cbd2;border-radius:5px;flex:0 0 18px;position:relative}
+  .vrow.on .cbox{background:var(--brand);border-color:var(--brand)}
+  .vrow.on .cbox::after{content:"✓";color:#fff;font-size:12px;position:absolute;left:3px;top:-2px}
+
+  /* AD CREATIVE (used in review) */
+  .adcard{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:.15s}
+  .adcard.approved{border-color:var(--green); box-shadow:0 0 0 2px var(--greenbg)}
+  .adcard.rejected{opacity:.5}
+  .ad{position:relative; font-family:inherit}
+  .ad .bar{background:var(--adc,#15325c); color:#fff; padding:8px 12px; font-weight:800; font-size:12.5px;
+    letter-spacing:.02em; display:flex; align-items:center; justify-content:space-between}
+  .ad .bar .tag{background:rgba(255,255,255,.18); font-size:9.5px; padding:2px 7px; border-radius:4px; font-weight:700}
+  .ad .photo{height:132px; background:linear-gradient(135deg,#dfe3e8,#c7ccd4); position:relative; overflow:hidden}
+  .ad .photo svg{position:absolute; left:50%; top:54%; transform:translate(-50%,-50%); width:78%; opacity:.5}
+  .ad .photo .pl{position:absolute; left:10px; bottom:8px; font-size:10px; color:#6b7280; background:rgba(255,255,255,.75);
+    padding:2px 6px; border-radius:4px; font-weight:600}
+  .ad .body{padding:11px 13px 13px}
+  .ad .mn{font-weight:800; color:#17181f; font-size:15px; letter-spacing:-.01em}
+  .ad .yr{font-size:11px; color:#7a7f87; margin-bottom:7px}
+  .ad .prices{display:flex; align-items:baseline; gap:9px}
+  .ad .msrp{font-size:12px; color:#9aa0a8; text-decoration:line-through}
+  .ad .sale{font-size:21px; font-weight:800; color:var(--adc,#15325c)}
+  .ad .pay{margin-top:4px; font-size:12px; color:#2b2e35; font-weight:600}
+  .ad .pay b{color:var(--adc,#15325c)}
+  .ad .cta{margin-top:10px; background:var(--brand); color:#fff; text-align:center; font-weight:700;
+    font-size:12px; padding:8px; border-radius:7px}
+  .ad .disc{margin-top:8px; font-size:7.5px; line-height:1.3; color:#9aa0a8}
+  .adfoot{display:flex; align-items:center; gap:8px; padding:10px 12px; border-top:1px solid var(--line2)}
+  .adfoot .vn{font-size:12px; font-weight:600; color:var(--ink)}
+  .adfoot .sp{flex:1}
+  .ib{border:1px solid var(--line); background:#fff; width:30px; height:30px; border-radius:8px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center}
+  .ib svg{width:16px;height:16px}
+  .ib.ok:hover{border-color:var(--green); background:var(--greenbg)}
+  .ib.no:hover{border-color:var(--red); background:var(--redbg)}
+  .qa{font-size:11px; font-weight:600; display:flex; align-items:center; gap:5px; padding:6px 12px}
+  .qa.ok{color:var(--green)} .qa.flag{color:var(--amber)}
+
+  .toolbar{display:flex; align-items:center; gap:10px; margin-bottom:16px; flex-wrap:wrap}
+  .seg{display:flex; background:#fff; border:1px solid var(--line); border-radius:9px; overflow:hidden}
+  .seg button{border:none; background:#fff; padding:7px 13px; font-size:12.5px; font-weight:600; color:var(--muted);
+    cursor:pointer; font-family:inherit; border-right:1px solid var(--line)}
+  .seg button:last-child{border-right:none}
+  .seg button.on{background:var(--ink); color:#fff}
+  .search{display:flex; align-items:center; gap:8px; background:#fff; border:1px solid var(--line);
+    border-radius:9px; padding:8px 12px; flex:1; max-width:320px}
+  .search input{border:none; outline:none; padding:0; font-size:13px; width:100%}
+  .search svg{width:16px;height:16px;stroke:var(--muted)}
+
+  /* BRAND PROFILES master-detail */
+  .bp{display:grid; grid-template-columns:270px 1fr; gap:18px}
+  .bpitem{display:flex; align-items:center; gap:11px; padding:12px 13px; border:1px solid var(--line);
+    border-radius:10px; background:#fff; margin-bottom:9px; cursor:pointer}
+  .bpitem.on{border-color:var(--brand); background:#fff8f4}
+  .bpitem .lg{width:34px;height:34px;border-radius:8px;flex:0 0 34px;display:flex;align-items:center;
+    justify-content:center;color:#fff;font-weight:800;font-size:13px}
+  .bpitem .nm{font-weight:600;color:var(--ink);font-size:13px}
+  .bpitem .mt{font-size:11px;color:var(--muted)}
+  .swatches{display:flex; gap:8px; margin-top:8px}
+  .sw{width:40px;height:40px;border-radius:8px;border:1px solid rgba(0,0,0,.06)}
+  .sw span{display:block;font-size:9px;color:var(--muted);text-align:center;margin-top:44px}
+  .tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:10px}
+  .tt{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+  .tt .ph{height:66px;background:linear-gradient(135deg,#e3e6ea,#cfd4db)}
+  .tt .mini{height:76px;display:flex;flex-direction:column;background:#fff}
+  .tt .mini .mb{height:16px}
+  .tt .mini .mp{flex:1;background:linear-gradient(135deg,#e3e6ea,#cfd4db);position:relative;overflow:hidden}
+  .tt .mini .mp svg{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);width:82%;opacity:.45}
+  .tt .mini .ml{height:18px;display:flex;align-items:center;padding:0 7px;font-size:10px;font-weight:800}
+  .tt .lb{font-size:10.5px;color:var(--txt);padding:6px 8px;font-weight:600}
+  .kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line2);font-size:12.5px}
+  .kv:last-child{border:none} .kv .kk{color:var(--muted)} .kv .vv{color:var(--ink);font-weight:600}
+
+  .note{background:#fff8f4;border:1px solid #f6d8c6;border-radius:10px;padding:12px 14px;font-size:12.5px;color:#7a4a2d}
+  .note b{color:#9c3f12}
+  .toggle{width:38px;height:22px;border-radius:20px;background:#d7d9df;position:relative;flex:0 0 38px;cursor:pointer}
+  .toggle.on{background:var(--green)}
+  .toggle::after{content:"";position:absolute;width:17px;height:17px;border-radius:50%;background:#fff;top:2.5px;left:3px;transition:.15s}
+  .toggle.on::after{left:18px}
+  .integ{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line2)}
+  .integ:last-child{border:none}
+  .integ .ic{width:34px;height:34px;border-radius:9px;background:#f1f2f5;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="side">
+    <div class="brand">
+      <div class="mark">G</div>
+      <div><b>Ad Studio</b><span>Growlyze</span></div>
+    </div>
+    <nav class="nav">
+      <div class="navlbl">Workspace</div>
+      <a class="active" data-go="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+      <a data-go="newbatch"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>New batch</a>
+      <a data-go="review"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg>Review &amp; approve<span class="badge">14</span></a>
+      <a data-go="brand"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="15" r="1.3" fill="currentColor" stroke="none"/></svg>Brand profiles</a>
+      <a data-go="library"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg>Library</a>
+      <div class="navlbl">Account</div>
+      <a data-go="settings"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1l-.4-2.6h-4l-.4 2.6a7 7 0 0 0-1.7 1l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7 7 0 0 0 1.7-1l2.3 1 2-3.4-2-1.5c.07-.33.1-.66.1-1Z"/></svg>Settings &amp; team</a>
+    </nav>
+    <div class="me">
+      <div class="av">MC</div>
+      <div><b>Michael Couser</b><span>Owner</span></div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="top">
+      <div>
+        <h1 id="ptitle">Dashboard</h1>
+        <div class="sub" id="psub">Tuesday, 16 December — 8 active clients</div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn btn-ghost btn-sm">Export</button>
+      <button class="btn btn-primary" data-go="newbatch"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>New batch</button>
+    </div>
+
+    <div class="wrap">
+
+      <!-- ================= DASHBOARD ================= -->
+      <section class="screen on" id="s-dashboard">
+        <div class="grid g4">
+          <div class="card pad stat"><div class="k">Batches this week</div><div class="v">12</div><div class="d">+3 vs last week</div></div>
+          <div class="card pad stat"><div class="k">Pending approval</div><div class="v">14</div><div class="d flat">across 3 clients</div></div>
+          <div class="card pad stat"><div class="k">Active clients</div><div class="v">8</div><div class="d">+1 this month</div></div>
+          <div class="card pad stat"><div class="k">Ads produced (Dec)</div><div class="v">642</div><div class="d">+18% vs Nov</div></div>
+        </div>
+
+        <div class="sect-h"><h2>Recent batches</h2><div class="spacer"></div><a class="link" data-go="library">View all</a></div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Client</th><th>Batch</th><th>Vehicles</th><th>Formats</th><th>Status</th><th>Updated</th></tr></thead>
+            <tbody>
+              <tr data-go="review"><td class="k"><span class="avc" style="background:#15325c">NH</span>Northgate Honda</td><td>Weekend Sale</td><td>15</td><td>4</td><td><span class="pill p-amber">In review</span></td><td>2 min ago</td></tr>
+              <tr><td class="k"><span class="avc" style="background:#a21b2b">LT</span>Lakeside Toyota</td><td>Year-End Clearance</td><td>20</td><td>4</td><td><span class="pill p-blue">Rendering</span></td><td>9 min ago</td></tr>
+              <tr><td class="k"><span class="avc" style="background:#1d6b4a">VM</span>Valley Mazda</td><td>Certified Pre-Owned</td><td>12</td><td>3</td><td><span class="pill p-green">Delivered</span></td><td>1 hr ago</td></tr>
+              <tr><td class="k"><span class="avc" style="background:#15325c">NH</span>Northgate Honda</td><td>New Civic Launch</td><td>6</td><td>4</td><td><span class="pill p-green">Delivered</span></td><td>Yesterday</td></tr>
+              <tr><td class="k"><span class="avc" style="background:#3a2d7a">MK</span>Metro Kia</td><td>EV Lineup</td><td>9</td><td>4</td><td><span class="pill p-red">Needs data</span></td><td>Yesterday</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid g2" style="margin-top:22px">
+          <div class="card pad">
+            <div class="sect-h" style="margin:0 0 10px"><h2>Needs your approval</h2></div>
+            <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2)">
+              <span class="avc" style="background:#15325c">NH</span>
+              <div><b style="color:var(--ink)">Northgate Honda — Weekend Sale</b><div style="font-size:11.5px;color:var(--muted)">14 ads, 1 flagged for payment check</div></div>
+              <button class="btn btn-primary btn-sm" style="margin-left:auto" data-go="review">Review</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;padding:10px 0">
+              <span class="avc" style="background:#3a2d7a">MK</span>
+              <div><b style="color:var(--ink)">Metro Kia — EV Lineup</b><div style="font-size:11.5px;color:var(--muted)">Waiting on inventory feed</div></div>
+              <button class="btn btn-ghost btn-sm" style="margin-left:auto">Fix data</button>
+            </div>
+          </div>
+          <div class="card pad">
+            <div class="sect-h" style="margin:0 0 10px"><h2>This month</h2></div>
+            <div class="kv"><span class="kk">Ads produced</span><span class="vv">642</span></div>
+            <div class="kv"><span class="kk">Approved first pass</span><span class="vv">91%</span></div>
+            <div class="kv"><span class="kk">Avg. time per batch</span><span class="vv">6 min</span></div>
+            <div class="kv"><span class="kk">Pushed to Meta / Google</span><span class="vv">418</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= NEW BATCH ================= -->
+      <section class="screen" id="s-newbatch">
+        <div class="steps">
+          <div class="step on"><span class="n">1</span>Client &amp; template</div>
+          <div class="step on"><span class="n">2</span>Vehicles</div>
+          <div class="step on"><span class="n">3</span>Formats &amp; terms</div>
+          <div class="step"><span class="n">4</span>Generate</div>
+        </div>
+
+        <div class="grid g2">
+          <div>
+            <div class="card pad" style="margin-bottom:16px">
+              <div class="row2">
+                <div><label class="fl">Client</label>
+                  <select><option>Northgate Honda</option><option>Lakeside Toyota</option><option>Valley Mazda</option><option>Metro Kia</option></select></div>
+                <div><label class="fl">Template set</label>
+                  <select><option>Weekend Sale (brand: Northgate)</option><option>Clearance</option><option>New Arrival</option></select></div>
+              </div>
+            </div>
+
+            <div class="card pad">
+              <label class="fl" style="margin-bottom:10px">Vehicles — pulled from inventory feed <span style="color:var(--green);font-weight:600">● feed connected</span></label>
+              <div class="vrow on"><div class="cbox"></div><div class="vthumb"></div><div><div class="vn">2026 Honda Civic LX</div><div class="vm">VIN …8842 · 12 photos</div></div><div class="vp">$24,990</div></div>
+              <div class="vrow on"><div class="cbox"></div><div class="vthumb"></div><div><div class="vn">2026 Honda CR-V EX</div><div class="vm">VIN …1193 · 18 photos</div></div><div class="vp">$33,400</div></div>
+              <div class="vrow on"><div class="cbox"></div><div class="vthumb"></div><div><div class="vn">2026 Honda Accord Sport</div><div class="vm">VIN …5521 · 15 photos</div></div><div class="vp">$31,200</div></div>
+              <div class="vrow"><div class="cbox"></div><div class="vthumb"></div><div><div class="vn">2026 Honda Pilot Elite</div><div class="vm">VIN …9073 · 20 photos</div></div><div class="vp">$49,850</div></div>
+              <div class="vrow"><div class="cbox"></div><div class="vthumb"></div><div><div class="vn">2026 Honda HR-V Sport</div><div class="vm">VIN …4410 · 14 photos</div></div><div class="vp">$27,300</div></div>
+              <div style="text-align:center;margin-top:8px"><a class="link">+ 10 more vehicles in feed</a></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card pad" style="margin-bottom:16px">
+              <label class="fl" style="margin-bottom:10px">Formats</label>
+              <div class="chips">
+                <div class="chip on"><span class="box"></span>Square 1:1</div>
+                <div class="chip on"><span class="box"></span>Portrait 4:5</div>
+                <div class="chip on"><span class="box"></span>Story 9:16</div>
+                <div class="chip"><span class="box"></span>Link 1.91:1</div>
+              </div>
+            </div>
+            <div class="card pad" style="margin-bottom:16px">
+              <label class="fl" style="margin-bottom:10px">Finance terms for this batch</label>
+              <div class="row3">
+                <div><label class="fl">APR</label><input type="text" value="3.9%"></div>
+                <div><label class="fl">Term</label><input type="text" value="60 mo"></div>
+                <div><label class="fl">Down</label><input type="text" value="$2,000"></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:9px;margin-top:12px">
+                <div class="toggle on"></div><span style="font-size:12.5px;color:var(--txt)">Same terms across the batch</span>
+              </div>
+              <div class="note" style="margin-top:12px"><b>Disclosures on.</b> Reg Z / Reg M disclaimer will be added from Northgate's approved wording.</div>
+            </div>
+            <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px" data-go="review">Generate 45 ads (15 vehicles × 3 formats)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= REVIEW & APPROVE ================= -->
+      <section class="screen" id="s-review">
+        <div class="toolbar">
+          <select id="clientSel" style="max-width:200px"><option>Northgate Honda</option><option>Lakeside Toyota</option><option>Valley Mazda</option><option>Metro Kia</option></select>
+          <div class="seg"><button class="on">All</button><button>Flagged</button><button>Approved <span id="apct">0</span></button></div>
+          <div class="spacer" style="flex:1"></div>
+          <button class="btn btn-ghost btn-sm" onclick="approveAll()">Approve all</button>
+          <button class="btn btn-primary btn-sm">Export &amp; push</button>
+        </div>
+        <div id="batchline" style="font-size:12.5px;color:var(--muted);margin-bottom:14px"></div>
+
+        <div class="grid g3" id="adgrid"></div>
+      </section>
+
+      <!-- ================= BRAND PROFILES ================= -->
+      <section class="screen" id="s-brand">
+        <div class="bp">
+          <div>
+            <div class="bpitem on" data-bp="0"><div class="lg" style="background:#15325c">NH</div><div><div class="nm">Northgate Honda</div><div class="mt">6 templates · feed connected</div></div></div>
+            <div class="bpitem" data-bp="1"><div class="lg" style="background:#a21b2b">LT</div><div><div class="nm">Lakeside Toyota</div><div class="mt">5 templates · feed connected</div></div></div>
+            <div class="bpitem" data-bp="2"><div class="lg" style="background:#1d6b4a">VM</div><div><div class="nm">Valley Mazda</div><div class="mt">4 templates · CSV upload</div></div></div>
+            <div class="bpitem" data-bp="3"><div class="lg" style="background:#3a2d7a">MK</div><div><div class="nm">Metro Kia</div><div class="mt">4 templates · feed pending</div></div></div>
+            <button class="btn btn-ghost" style="width:100%;justify-content:center;margin-top:6px"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Add dealership</button>
+          </div>
+          <div class="card pad" id="bpdetail"></div>
+        </div>
+      </section>
+
+      <!-- ================= LIBRARY ================= -->
+      <section class="screen" id="s-library">
+        <div class="toolbar">
+          <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><input placeholder="Search ads, VINs, batches…"></div>
+          <div class="seg"><button class="on">All</button><button>Delivered</button><button>Archived</button></div>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Ad</th><th>Client</th><th>Vehicle</th><th>Format</th><th>Batch</th><th>Version</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody>
+              <tr><td class="k">AD-4821</td><td>Northgate Honda</td><td>2026 Civic LX</td><td>1:1</td><td>Weekend Sale</td><td>v2</td><td><span class="pill p-green">Live</span></td><td>16 Dec</td></tr>
+              <tr><td class="k">AD-4820</td><td>Northgate Honda</td><td>2026 CR-V EX</td><td>9:16</td><td>Weekend Sale</td><td>v1</td><td><span class="pill p-green">Live</span></td><td>16 Dec</td></tr>
+              <tr><td class="k">AD-4802</td><td>Lakeside Toyota</td><td>2026 RAV4</td><td>4:5</td><td>Clearance</td><td>v1</td><td><span class="pill p-blue">Rendering</span></td><td>16 Dec</td></tr>
+              <tr><td class="k">AD-4788</td><td>Valley Mazda</td><td>2024 CX-5 CPO</td><td>1:1</td><td>CPO</td><td>v3</td><td><span class="pill p-green">Delivered</span></td><td>15 Dec</td></tr>
+              <tr><td class="k">AD-4771</td><td>Northgate Honda</td><td>2026 Accord</td><td>1.91:1</td><td>New Civic</td><td>v1</td><td><span class="pill p-grey">Archived</span></td><td>14 Dec</td></tr>
+              <tr><td class="k">AD-4760</td><td>Metro Kia</td><td>2026 EV6</td><td>1:1</td><td>EV Lineup</td><td>v1</td><td><span class="pill p-amber">Draft</span></td><td>14 Dec</td></tr>
+              <tr><td class="k">AD-4742</td><td>Lakeside Toyota</td><td>2026 Camry</td><td>9:16</td><td>Clearance</td><td>v2</td><td><span class="pill p-green">Delivered</span></td><td>13 Dec</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= SETTINGS ================= -->
+      <section class="screen" id="s-settings">
+        <div class="grid g2">
+          <div class="card pad">
+            <div class="sect-h" style="margin:0 0 6px"><h2>Team</h2><div class="spacer"></div><button class="btn btn-ghost btn-sm">Invite</button></div>
+            <table>
+              <thead><tr><th>Member</th><th>Role</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td class="k"><span class="avc" style="background:#4a3bd6">MC</span>Michael Couser</td><td>Owner</td><td><span class="pill p-green">Active</span></td></tr>
+                <tr><td class="k"><span class="avc" style="background:#c0612a">AD</span>Ava Diaz</td><td>Designer</td><td><span class="pill p-green">Active</span></td></tr>
+                <tr><td class="k"><span class="avc" style="background:#2a7d8c">JP</span>Jordan Park</td><td>Approver</td><td><span class="pill p-green">Active</span></td></tr>
+                <tr><td class="k"><span class="avc" style="background:#8a8894">RL</span>Riley Lo</td><td>Operator</td><td><span class="pill p-amber">Invited</span></td></tr>
+              </tbody>
+            </table>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:12px">Approvers are the only roles that can sign off ads showing finance terms.</div>
+          </div>
+          <div class="card pad">
+            <div class="sect-h" style="margin:0 0 6px"><h2>Integrations</h2></div>
+            <div class="integ"><div class="ic">M</div><div><b style="color:var(--ink)">Meta Ads</b><div style="font-size:11.5px;color:var(--muted)">Push approved ads to ad sets</div></div><div class="toggle on" style="margin-left:auto"></div></div>
+            <div class="integ"><div class="ic">G</div><div><b style="color:var(--ink)">Google Ads</b><div style="font-size:11.5px;color:var(--muted)">Vehicle &amp; display campaigns</div></div><div class="toggle on" style="margin-left:auto"></div></div>
+            <div class="integ"><div class="ic">F</div><div><b style="color:var(--ink)">Inventory feeds</b><div style="font-size:11.5px;color:var(--muted)">6 dealer feeds connected</div></div><div class="toggle on" style="margin-left:auto"></div></div>
+            <div class="integ"><div class="ic">S</div><div><b style="color:var(--ink)">Slack</b><div style="font-size:11.5px;color:var(--muted)">Start batches &amp; approval alerts</div></div><div class="toggle" style="margin-left:auto"></div></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script>
+  var CARSVG = '<svg viewBox="0 0 200 90" fill="none"><path d="M12 62h176M30 62c0-9 7-16 16-16h12l16-16h40l10 16h30c10 0 18 7 18 16" stroke="#9aa3ad" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="58" cy="64" r="11" fill="#b4bcc5"/><circle cx="150" cy="64" r="11" fill="#b4bcc5"/></svg>';
+
+  // nav
+  var titles = {
+    dashboard:["Dashboard","Tuesday, 16 December — 8 active clients"],
+    newbatch:["New batch","Northgate Honda · Weekend Sale template"],
+    review:["Review & approve","Northgate Honda — Weekend Sale · 14 ads"],
+    brand:["Brand profiles","8 dealerships · one profile each"],
+    library:["Library","All ads and versions"],
+    settings:["Settings & team","Workspace, roles and integrations"]
+  };
+  function go(id){
+    document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on')});
+    document.getElementById('s-'+id).classList.add('on');
+    document.querySelectorAll('.nav a').forEach(function(a){a.classList.toggle('active',a.dataset.go===id)});
+    document.getElementById('ptitle').textContent=titles[id][0];
+    document.getElementById('psub').textContent=titles[id][1];
+    window.scrollTo(0,0);
+  }
+  document.querySelectorAll('[data-go]').forEach(function(el){
+    el.addEventListener('click',function(){go(el.dataset.go)});
+  });
+  // vehicle rows toggle
+  document.querySelectorAll('.vrow').forEach(function(r){r.addEventListener('click',function(){r.classList.toggle('on')})});
+  document.querySelectorAll('.chip').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('on')})});
+  document.querySelectorAll('.toggle').forEach(function(t){t.addEventListener('click',function(){t.classList.toggle('on')})});
+
+  // ===== REVIEW ad cards =====
+  var CLIENTS = [
+    {name:"Northgate Honda", c:"#15325c", tag:"WEEKEND SALE", terms:"3.9% APR · 60 mo · $2,000 down", ads:[
+      {vn:"2026 Civic LX", yr:"Automatic · 1.5L Turbo", msrp:"$26,990", sale:"$24,990", pay:"329", qa:"ok"},
+      {vn:"2026 CR-V EX", yr:"AWD · 1.5L Turbo", msrp:"$35,400", sale:"$33,400", pay:"439", qa:"ok"},
+      {vn:"2026 Accord Sport", yr:"Hybrid · 2.0L", msrp:"$33,200", sale:"$31,200", pay:"409", qa:"flag"},
+      {vn:"2026 HR-V Sport", yr:"FWD · 2.0L", msrp:"$28,800", sale:"$27,300", pay:"359", qa:"ok"},
+      {vn:"2026 Pilot Elite", yr:"AWD · 3.5L V6", msrp:"$52,350", sale:"$49,850", pay:"649", qa:"ok"},
+      {vn:"2026 Civic Si", yr:"Manual · 1.5L Turbo", msrp:"$30,900", sale:"$29,400", pay:"389", qa:"ok"}
+    ]},
+    {name:"Lakeside Toyota", c:"#a21b2b", tag:"YEAR-END", terms:"0% APR · 48 mo · $0 down", ads:[
+      {vn:"2026 Corolla LE", yr:"Automatic · 2.0L", msrp:"$24,200", sale:"$22,700", pay:"299", qa:"ok"},
+      {vn:"2026 RAV4 XLE", yr:"AWD · 2.5L", msrp:"$34,100", sale:"$32,100", pay:"419", qa:"ok"},
+      {vn:"2026 Camry SE", yr:"FWD · 2.5L", msrp:"$30,500", sale:"$28,900", pay:"379", qa:"ok"},
+      {vn:"2026 Highlander", yr:"AWD · V6", msrp:"$42,800", sale:"$40,300", pay:"529", qa:"ok"},
+      {vn:"2026 Tacoma SR5", yr:"4x4 · 2.4L Turbo", msrp:"$39,900", sale:"$37,900", pay:"499", qa:"flag"},
+      {vn:"2026 Prius LE", yr:"Hybrid · 2.0L", msrp:"$29,400", sale:"$27,900", pay:"359", qa:"ok"}
+    ]},
+    {name:"Valley Mazda", c:"#1d6b4a", tag:"CPO EVENT", terms:"$1,500 off · 4.9% APR", ads:[
+      {vn:"2024 Mazda3", yr:"Certified · 2.5L", msrp:"$25,900", sale:"$23,900", pay:"309", qa:"ok"},
+      {vn:"2024 CX-5", yr:"Certified AWD", msrp:"$31,500", sale:"$29,500", pay:"389", qa:"ok"},
+      {vn:"2025 CX-30", yr:"Certified AWD", msrp:"$28,200", sale:"$26,700", pay:"349", qa:"ok"},
+      {vn:"2024 CX-50", yr:"Certified AWD", msrp:"$34,800", sale:"$32,800", pay:"429", qa:"ok"},
+      {vn:"2025 MX-5", yr:"Certified · Soft Top", msrp:"$33,100", sale:"$31,600", pay:"409", qa:"ok"},
+      {vn:"2024 CX-90", yr:"Certified · Turbo", msrp:"$48,900", sale:"$46,400", pay:"599", qa:"flag"}
+    ]},
+    {name:"Metro Kia", c:"#3a2d7a", tag:"EV LINEUP", terms:"Lease from $279/mo", ads:[
+      {vn:"2026 EV6 Wind", yr:"RWD · 225 mi range", msrp:"$48,700", sale:"$46,700", pay:"279", qa:"ok"},
+      {vn:"2026 Sportage LX", yr:"AWD · 2.5L", msrp:"$29,900", sale:"$28,400", pay:"349", qa:"ok"},
+      {vn:"2026 Telluride S", yr:"AWD · V6", msrp:"$46,200", sale:"$44,200", pay:"569", qa:"ok"},
+      {vn:"2026 Sorento EX", yr:"AWD · Turbo", msrp:"$38,400", sale:"$36,400", pay:"469", qa:"ok"},
+      {vn:"2026 K5 GT-Line", yr:"FWD · 1.6L Turbo", msrp:"$29,100", sale:"$27,600", pay:"359", qa:"flag"},
+      {vn:"2026 Niro EV", yr:"FWD · 253 mi range", msrp:"$42,600", sale:"$40,600", pay:"499", qa:"ok"}
+    ]}
+  ];
+  var grid = document.getElementById('adgrid');
+  function titleCase(s){return s.toLowerCase().replace(/\b\w/g,function(m){return m.toUpperCase();});}
+  function renderAds(ci){
+    var cl = CLIENTS[ci]; grid.innerHTML='';
+    document.getElementById('batchline').textContent = cl.name+' — '+titleCase(cl.tag)+' · 1:1 format · '+cl.ads.length+' ads · generated 2 min ago';
+    cl.ads.forEach(function(a,i){
+      var el = document.createElement('div');
+      el.className='adcard'; el.dataset.i=i;
+      el.innerHTML =
+        '<div class="ad" style="--adc:'+cl.c+'">'+
+          '<div class="bar">'+cl.name.toUpperCase()+'<span class="tag">'+cl.tag+'</span></div>'+
+          '<div class="photo">'+CARSVG+'<span class="pl">Front 3/4 · from feed</span></div>'+
+          '<div class="body">'+
+            '<div class="mn">'+a.vn+'</div><div class="yr">'+a.yr+'</div>'+
+            '<div class="prices"><span class="msrp">'+a.msrp+'</span><span class="sale">'+a.sale+'</span></div>'+
+            '<div class="pay">or <b>$'+a.pay+'/mo</b> · '+cl.terms+'</div>'+
+            '<div class="cta">Shop This Offer</div>'+
+            '<div class="disc">Price excludes tax, title and $499 doc fee. Payment with approved credit, Tier 1. Offer ends 12/31/26. See dealer for details.</div>'+
+          '</div></div>'+
+        '<div class="qa '+(a.qa==='ok'?'ok':'flag')+'">'+(a.qa==='ok'?'✓ Price, payment & disclosure verified':'⚠ Payment rounds up — check')+'</div>'+
+        '<div class="adfoot"><span class="vn">'+a.vn+'</span><span class="sp"></span>'+
+          '<button class="ib no" title="Reject" onclick="rejectAd('+i+')"><svg viewBox="0 0 24 24" fill="none" stroke="#e04347" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+
+          '<button class="ib ok" title="Approve" onclick="approveAd('+i+')"><svg viewBox="0 0 24 24" fill="none" stroke="#1fa15c" stroke-width="2"><path d="M5 12l4 4 10-11"/></svg></button>'+
+        '</div>';
+      grid.appendChild(el);
+    });
+    updateCount();
+  }
+  document.getElementById('clientSel').addEventListener('change',function(){renderAds(this.selectedIndex);});
+  renderAds(0);
+  function setAd(i,state){
+    var el=grid.querySelector('[data-i="'+i+'"]');
+    el.classList.remove('approved','rejected');
+    el.classList.add(state);
+    updateCount();
+  }
+  function approveAd(i){setAd(i,'approved');}
+  function rejectAd(i){setAd(i,'rejected');}
+  function approveAll(){grid.querySelectorAll('.adcard').forEach(function(e){e.classList.remove('rejected');e.classList.add('approved')});updateCount();}
+  function updateCount(){document.getElementById('apct').textContent=grid.querySelectorAll('.adcard.approved').length;}
+
+  // ===== BRAND PROFILES detail =====
+  var brands=[
+    {nm:"Northgate Honda", c:"#15325c", a:"#e4322e", font:"Honda Sans / Arial", tpl:6, offers:"3.9% APR · $2,000 down", feed:"vAuto feed (daily)", state:"California"},
+    {nm:"Lakeside Toyota", c:"#a21b2b", a:"#1a1a1a", font:"Toyota Type / Arial", tpl:5, offers:"0% APR 48mo · $0 down", feed:"HomeNet feed (hourly)", state:"Texas"},
+    {nm:"Valley Mazda", c:"#1d6b4a", a:"#111820", font:"Mazda Type / Helvetica", tpl:4, offers:"$1,500 off MSRP", feed:"CSV upload (manual)", state:"Oregon"},
+    {nm:"Metro Kia", c:"#3a2d7a", a:"#bb1030", font:"KiaSignature / Arial", tpl:4, offers:"Lease $279/mo", feed:"Feed pending", state:"Illinois"}
+  ];
+  function showBrand(i){
+    var b=brands[i];
+    document.querySelectorAll('.bpitem').forEach(function(x){x.classList.toggle('on',x.dataset.bp==i)});
+    var d=document.getElementById('bpdetail');
+    var tpls='';for(var t=0;t<b.tpl;t++){tpls+='<div class="tt"><div class="mini"><div class="mb" style="background:'+b.c+'"></div><div class="mp">'+CARSVG+'</div><div class="ml" style="color:'+b.c+'">$0,000</div></div><div class="lb">'+['Square','Portrait','Story','Link','New arrival','Clearance'][t]+'</div></div>';}
+    d.innerHTML=
+      '<div style="display:flex;align-items:center;gap:12px;margin-bottom:4px">'+
+        '<div class="lg" style="width:42px;height:42px;border-radius:10px;background:'+b.c+';color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800">'+b.nm.split(" ").map(function(w){return w[0]}).join("")+'</div>'+
+        '<div><div style="font-size:16px;font-weight:700;color:var(--ink)">'+b.nm+'</div><div style="font-size:12px;color:var(--muted)">'+b.state+' · '+b.tpl+' templates</div></div>'+
+        '<button class="btn btn-ghost btn-sm" style="margin-left:auto">Edit profile</button></div>'+
+      '<div style="height:1px;background:var(--line2);margin:14px 0"></div>'+
+      '<label class="fl">Brand colours</label>'+
+      '<div class="swatches"><div class="sw" style="background:'+b.c+'"></div><div class="sw" style="background:'+b.a+'"></div><div class="sw" style="background:#ffffff;border:1px solid var(--line)"></div><div class="sw" style="background:#f0591e"></div></div>'+
+      '<div style="margin-top:18px"><div class="kv"><span class="kk">Primary font</span><span class="vv">'+b.font+'</span></div>'+
+      '<div class="kv"><span class="kk">Data source</span><span class="vv">'+b.feed+'</span></div>'+
+      '<div class="kv"><span class="kk">Current offer</span><span class="vv">'+b.offers+'</span></div>'+
+      '<div class="kv"><span class="kk">Compliance</span><span class="vv">Reg Z + '+b.state+' dealer rules</span></div></div>'+
+      '<label class="fl" style="margin-top:18px">Templates</label><div class="tgrid">'+tpls+'</div>';
+  }
+  document.querySelectorAll('.bpitem').forEach(function(x){x.addEventListener('click',function(){showBrand(x.dataset.bp)})});
+  showBrand(0);
+</script>
+</body>
+</html>
